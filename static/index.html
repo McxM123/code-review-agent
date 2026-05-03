@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';">
+    <title>AI Code Review Agent</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="sidebar" role="navigation" aria-label="主导航">
+        <div class="logo">
+            <span class="logo-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    <line x1="11" y1="8" x2="11" y2="14"></line>
+                    <line x1="8" y1="11" x2="14" y2="11"></line>
+                </svg>
+            </span>
+            <span class="logo-text">Code Review AI</span>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-group-label">核心功能</div>
+            <ul class="nav-links" role="menubar">
+                <li class="active" data-page="dashboard" role="menuitem" tabindex="0" aria-label="仪表盘">
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    </span>
+                    <span class="nav-text">仪表盘</span>
+                </li>
+                <li data-page="review" role="menuitem" tabindex="0" aria-label="代码审查">
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    </span>
+                    <span class="nav-text">代码审查</span>
+                </li>
+                <li data-page="history" role="menuitem" tabindex="0" aria-label="审查记录">
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </span>
+                    <span class="nav-text">审查记录</span>
+                </li>
+                <li data-page="rule-scan" role="menuitem" tabindex="0" aria-label="规则扫描">
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20"/><path d="M5 20V8l7-4 7 4v12"/><rect x="9" y="14" width="6" height="6"/></svg>
+                    </span>
+                    <span class="nav-text">规则扫描</span>
+                </li>
+                <li data-page="diff-analysis" role="menuitem" tabindex="0" aria-label="Diff分析">
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><rect x="2" y="5" width="8" height="4" rx="1"/><rect x="14" y="15" width="8" height="4" rx="1"/></svg>
+                    </span>
+                    <span class="nav-text">Diff 分析</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-group-label">管理</div>
+            <ul class="nav-links" role="menubar">
+                <li data-page="rules" role="menuitem" tabindex="0" aria-label="规则管理">
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    </span>
+                    <span class="nav-text">规则管理</span>
+                </li>
+                <li data-page="agents" role="menuitem" tabindex="0" aria-label="代理状态">
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
+                    </span>
+                    <span class="nav-text">代理状态</span>
+                </li>
+                <li data-page="models" role="menuitem" tabindex="0" aria-label="模型管理">
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6m-7-3.5l5.2-3m1.6-1L17 2.5M5 2.5l5.2 3m1.6 1L17 9.5"/></svg>
+                    </span>
+                    <span class="nav-text">模型管理</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-version">v2.0.0</div>
+        </div>
+    </nav>
+
+    <div class="mobile-header">
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="打开菜单">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <span class="mobile-title">Code Review AI</span>
+    </div>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <main class="content">
+        <header class="top-bar">
+            <h1 id="page-title">仪表盘</h1>
+            <div class="top-bar-actions">
+                <button class="icon-btn" id="theme-toggle" aria-label="切换主题" title="切换亮色/暗色主题">
+                    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+                <div class="status-badge" id="server-status">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>服务运行中</span>
+                </div>
+                <button class="icon-btn user-btn" id="user-btn" aria-label="用户菜单" title="登录/注册">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span class="user-btn-name" id="user-btn-name"></span>
+                </button>
+            </div>
+        </header>
+
+        <div class="global-progress" id="global-progress"><div class="global-progress-bar"></div></div>
+
+        <!-- Dashboard -->
+        <section id="page-dashboard" class="page active">
+            <div class="stats-grid">
+                <div class="stat-card" tabindex="0">
+                    <div class="stat-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </div>
+                    <div class="stat-label">总审查数</div>
+                    <div class="stat-value" id="stat-total">0</div>
+                </div>
+                <div class="stat-card" tabindex="0">
+                    <div class="stat-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                    <div class="stat-label">待处理</div>
+                    <div class="stat-value warning" id="stat-pending">0</div>
+                </div>
+                <div class="stat-card" tabindex="0">
+                    <div class="stat-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </div>
+                    <div class="stat-label">已完成</div>
+                    <div class="stat-value success" id="stat-completed">0</div>
+                </div>
+                <div class="stat-card" tabindex="0">
+                    <div class="stat-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <div class="stat-label">发现的问题</div>
+                    <div class="stat-value danger" id="stat-findings">0</div>
+                </div>
+            </div>
+
+            <div class="dashboard-row">
+                <div class="card">
+                    <h2>问题严重程度分布</h2>
+                    <div class="severity-bars" id="severity-chart">
+                        <div class="empty-state">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                            <p>暂无数据</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>问题类型分布</h2>
+                    <div class="type-bars" id="type-chart">
+                        <div class="empty-state">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                            <p>暂无数据</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>最近审查</h2>
+                    <button class="btn btn-ghost btn-sm" onclick="loadDashboard()" aria-label="刷新">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        刷新
+                    </button>
+                </div>
+                <div id="recent-reviews">
+                    <div class="empty-state">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <p>暂无审查记录</p>
+                        <button class="btn btn-primary btn-sm" onclick="navigateTo('review')">开始你的第一次审查 →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Code Review -->
+        <section id="page-review" class="page">
+            <div class="card">
+                <h2>提交代码审查</h2>
+                <form id="review-form" novalidate>
+                    <div class="form-group">
+                        <div class="form-label-row">
+                            <label for="code-input">代码 <span class="required" aria-label="必填">*</span></label>
+                            <div class="form-label-actions">
+                                <button type="button" class="btn btn-ghost btn-xs" id="paste-example-btn" aria-label="粘贴示例代码">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                    示例代码
+                                </button>
+                            </div>
+                        </div>
+                        <div class="code-editor-wrap" id="code-editor-wrap">
+                            <div class="drop-zone-hint" id="drop-zone-hint" style="display:none">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                <span>拖拽文件到此处</span>
+                            </div>
+                            <div class="line-numbers" id="line-numbers" aria-hidden="true">1</div>
+                            <textarea id="code-input" rows="14" placeholder="粘贴你的代码到这里...&#10;&#10;支持拖拽文件上传（.py, .js, .ts, .java, .go, .rs, .cpp, .c）" required spellcheck="false"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="file-path">文件路径</label>
+                            <input type="text" id="file-path" placeholder="例如: src/main.py" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="language">编程语言</label>
+                            <select id="language">
+                                <option value="">自动检测</option>
+                                <option value="python">Python</option>
+                                <option value="javascript">JavaScript</option>
+                                <option value="typescript">TypeScript</option>
+                                <option value="java">Java</option>
+                                <option value="go">Go</option>
+                                <option value="rust">Rust</option>
+                                <option value="cpp">C++</option>
+                                <option value="c">C</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submit-btn">
+                            <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            <span class="btn-text">开始审查</span>
+                            <span class="btn-loading" style="display:none">
+                                <svg class="spinner" width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="30 70"/></svg>
+                                审查中...
+                            </span>
+                        </button>
+                        <kbd class="kbd-hint" aria-hidden="true">Ctrl + Enter</kbd>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card" id="review-result" style="display:none">
+                <div class="card-header">
+                    <h2>审查结果</h2>
+                    <div class="result-actions">
+                        <button class="btn btn-secondary btn-sm" id="auto-fix-btn" aria-label="自动修复">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                            自动修复
+                        </button>
+                        <button class="btn btn-ghost btn-sm" id="export-result-btn" aria-label="导出结果">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            导出
+                        </button>
+                    </div>
+                </div>
+                <div id="result-score-panel" class="result-score-panel"></div>
+                <div id="result-summary"></div>
+                <div id="result-filter" class="result-filter" style="display:none"></div>
+                <div id="result-findings"></div>
+            </div>
+
+            <div class="card" id="auto-fix-result" style="display:none">
+                <div class="card-header">
+                    <h2>自动修复建议</h2>
+                    <button class="btn btn-ghost btn-sm" onclick="document.getElementById('auto-fix-result').style.display='none'" aria-label="关闭">关闭</button>
+                </div>
+                <div id="auto-fix-content"></div>
+            </div>
+        </section>
+
+        <!-- History -->
+        <section id="page-history" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <h2>审查记录</h2>
+                    <div class="header-actions">
+                        <div class="search-input-wrap">
+                            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="history-search" class="search-input" placeholder="搜索审查记录..." aria-label="搜索审查记录">
+                        </div>
+                        <div class="status-tabs" id="history-status-tabs" role="tablist" aria-label="状态筛选">
+                            <button class="status-tab active" data-status="" role="tab" aria-selected="true">全部</button>
+                            <button class="status-tab" data-status="completed" role="tab" aria-selected="false">已完成</button>
+                            <button class="status-tab" data-status="pending" role="tab" aria-selected="false">待处理</button>
+                            <button class="status-tab" data-status="failed" role="tab" aria-selected="false">失败</button>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="loadHistory()" aria-label="刷新">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                            刷新
+                        </button>
+                    </div>
+                </div>
+                <div id="history-list">
+                    <div class="empty-state">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <p>暂无审查记录</p>
+                    </div>
+                </div>
+                <div class="pagination" id="history-pagination" style="display:none">
+                    <button class="btn btn-ghost btn-sm" id="history-prev" aria-label="上一页" disabled>上一页</button>
+                    <span class="page-info" id="history-page-info">第 1 页</span>
+                    <button class="btn btn-ghost btn-sm" id="history-next" aria-label="下一页">下一页</button>
+                </div>
+            </div>
+
+            <div class="card" id="review-detail" style="display:none">
+                <div class="card-header">
+                    <h2>审查详情</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-ghost btn-sm" id="export-detail-btn" aria-label="导出详情">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            导出
+                        </button>
+                        <button class="btn btn-ghost btn-sm" onclick="closeDetail()" aria-label="关闭">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            关闭
+                        </button>
+                    </div>
+                </div>
+                <div id="detail-content"></div>
+            </div>
+        </section>
+
+        <!-- Rule Scan -->
+        <section id="page-rule-scan" class="page">
+            <div class="card">
+                <h2>规则引擎扫描</h2>
+                <p class="page-desc">使用内置规则引擎快速扫描代码，无需调用 LLM，即时获取安全和质量问题报告。</p>
+                <form id="scan-form" novalidate>
+                    <div class="form-group">
+                        <label for="scan-code-input">代码 <span class="required" aria-label="必填">*</span></label>
+                        <textarea id="scan-code-input" rows="12" placeholder="粘贴需要扫描的代码..." required spellcheck="false"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="scan-file-path">文件路径</label>
+                            <input type="text" id="scan-file-path" placeholder="例如: src/auth.py" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="scan-language">编程语言</label>
+                            <select id="scan-language">
+                                <option value="">自动检测</option>
+                                <option value="python">Python</option>
+                                <option value="javascript">JavaScript</option>
+                                <option value="typescript">TypeScript</option>
+                                <option value="java">Java</option>
+                                <option value="go">Go</option>
+                                <option value="rust">Rust</option>
+                                <option value="cpp">C++</option>
+                                <option value="c">C</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>扫描类别（可选）</label>
+                        <div class="checkbox-group" id="scan-categories">
+                            <label class="checkbox-label"><input type="checkbox" name="category" value="security" checked> 安全</label>
+                            <label class="checkbox-label"><input type="checkbox" name="category" value="performance" checked> 性能</label>
+                            <label class="checkbox-label"><input type="checkbox" name="category" value="quality" checked> 质量</label>
+                            <label class="checkbox-label"><input type="checkbox" name="category" value="style" checked> 风格</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="scan-btn">
+                        <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <span class="btn-text">开始扫描</span>
+                        <span class="btn-loading" style="display:none">
+                            <svg class="spinner" width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="30 70"/></svg>
+                            扫描中...
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="card" id="scan-result" style="display:none">
+                <div class="card-header">
+                    <h2>扫描结果</h2>
+                    <span class="result-count" id="scan-result-count"></span>
+                </div>
+                <div id="scan-result-summary"></div>
+                <div id="scan-result-findings"></div>
+            </div>
+        </section>
+
+        <!-- Diff Analysis -->
+        <section id="page-diff-analysis" class="page">
+            <div class="card">
+                <h2>Diff 分析</h2>
+                <p class="page-desc">粘贴 Git Diff 输出，分析代码变更的统计信息和影响范围。</p>
+                <form id="diff-form" novalidate>
+                    <div class="form-group">
+                        <label for="diff-input">Diff 内容 <span class="required" aria-label="必填">*</span></label>
+                        <textarea id="diff-input" rows="12" placeholder="粘贴 git diff 输出...&#10;&#10;例如:&#10;diff --git a/src/main.py b/src/main.py&#10;index abc123..def456 100644&#10;--- a/src/main.py&#10;+++ b/src/main.py&#10;@@ -10,3 +10,4 @@&#10; def main():&#10;+    print(&quot;new line&quot;)" required spellcheck="false"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="diff-btn">
+                        <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><rect x="2" y="5" width="8" height="4" rx="1"/><rect x="14" y="15" width="8" height="4" rx="1"/></svg>
+                        <span class="btn-text">分析 Diff</span>
+                        <span class="btn-loading" style="display:none">
+                            <svg class="spinner" width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="30 70"/></svg>
+                            分析中...
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="card" id="diff-result" style="display:none">
+                <div class="card-header">
+                    <h2>Diff 分析结果</h2>
+                </div>
+                <div id="diff-result-content"></div>
+            </div>
+        </section>
+
+        <!-- Rules Management -->
+        <section id="page-rules" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <h2>规则管理</h2>
+                    <div class="header-actions">
+                        <div class="search-input-wrap">
+                            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="rules-search" class="search-input" placeholder="搜索规则..." aria-label="搜索规则">
+                        </div>
+                        <select id="rules-filter-category" class="filter-select" aria-label="按类别筛选">
+                            <option value="">全部类别</option>
+                            <option value="security">安全</option>
+                            <option value="performance">性能</option>
+                            <option value="quality">质量</option>
+                            <option value="style">风格</option>
+                        </select>
+                        <select id="rules-filter-language" class="filter-select" aria-label="按语言筛选">
+                            <option value="">全部语言</option>
+                            <option value="python">Python</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="typescript">TypeScript</option>
+                            <option value="java">Java</option>
+                            <option value="go">Go</option>
+                            <option value="rust">Rust</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="rules-stats" id="rules-stats"></div>
+                <div id="rules-list">
+                    <div class="empty-state">加载中...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Agents -->
+        <section id="page-agents" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <h2>代理状态</h2>
+                    <button class="btn btn-ghost btn-sm" onclick="loadAgents()" aria-label="刷新">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        刷新
+                    </button>
+                </div>
+                <div id="agent-status-list">
+                    <div class="empty-state">加载中...</div>
+                </div>
+            </div>
+            <div class="card">
+                <h2>Git 监听器</h2>
+                <div id="listener-status">
+                    <div class="empty-state">加载中...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Model Management -->
+        <section id="page-models" class="page">
+            <div class="models-page-header">
+                <div class="models-page-title">
+                    <h2>模型供应商</h2>
+                    <p class="models-page-subtitle">管理 AI 模型供应商的接入配置，包括 API 密钥、接入地址、模型选择等。所有配置自动持久化到 config.yaml。</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" onclick="App.loadModels()" aria-label="刷新">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    刷新
+                </button>
+            </div>
+
+            <div id="models-list" class="models-grid">
+                <div class="empty-state">加载中...</div>
+            </div>
+
+            <div class="models-section-divider"></div>
+
+            <div class="models-page-header">
+                <div class="models-page-title">
+                    <h2>运行参数</h2>
+                    <p class="models-page-subtitle">配置代理并发数、超时时间、重试策略等运行参数。</p>
+                </div>
+            </div>
+
+            <div class="config-card">
+                <form id="agents-config-form" class="agents-config-form">
+                    <div class="config-field-grid">
+                        <div class="config-field">
+                            <label for="cfg-max-concurrent">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                最大并发数
+                            </label>
+                            <input type="number" id="cfg-max-concurrent" min="1" max="20" value="5">
+                        </div>
+                        <div class="config-field">
+                            <label for="cfg-timeout">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                超时时间（秒）
+                            </label>
+                            <input type="number" id="cfg-timeout" min="30" max="3600" value="300">
+                        </div>
+                        <div class="config-field">
+                            <label for="cfg-retry">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                                重试次数
+                            </label>
+                            <input type="number" id="cfg-retry" min="0" max="10" value="3">
+                        </div>
+                    </div>
+                    <div class="config-field-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            保存参数
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="auth-modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="auth-modal-title">登录</h2>
+                <button class="icon-btn" onclick="closeAuthModal()" aria-label="关闭">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-tabs" role="tablist">
+                <button class="modal-tab active" data-tab="login" role="tab" aria-selected="true">登录</button>
+                <button class="modal-tab" data-tab="register" role="tab" aria-selected="false">注册</button>
+            </div>
+            <div class="modal-body">
+                <form id="login-form" class="auth-form">
+                    <div class="form-group">
+                        <label for="login-username">用户名</label>
+                        <input type="text" id="login-username" placeholder="输入用户名" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-api-key">API Key <span class="text-dim">（可选）</span></label>
+                        <input type="password" id="login-api-key" placeholder="输入 API Key" autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">登录</button>
+                </form>
+                <form id="register-form" class="auth-form" style="display:none">
+                    <div class="form-group">
+                        <label for="reg-username">用户名</label>
+                        <input type="text" id="reg-username" placeholder="3-50个字符" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-email">邮箱</label>
+                        <input type="email" id="reg-email" placeholder="your@email.com" required autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-role">角色</label>
+                        <select id="reg-role">
+                            <option value="viewer">观察者（只读）</option>
+                            <option value="reviewer">审查者（可审查）</option>
+                            <option value="admin">管理员（全部权限）</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">注册</button>
+                    <p class="form-hint">注册后将生成 API Key，请妥善保存。</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay" id="export-modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2 id="export-modal-title">导出结果</h2>
+                <button class="icon-btn" onclick="closeExportModal()" aria-label="关闭">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="export-options">
+                    <button class="export-option" data-format="json" onclick="exportAs('json')">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <span>JSON</span>
+                    </button>
+                    <button class="export-option" data-format="markdown" onclick="exportAs('markdown')">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span>Markdown</span>
+                    </button>
+                    <button class="export-option" data-format="csv" onclick="exportAs('csv')">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+                        <span>CSV</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Key Display Modal -->
+    <div class="modal-overlay" id="apikey-modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="apikey-modal-title">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2 id="apikey-modal-title">API Key 已生成</h2>
+                <button class="icon-btn" onclick="document.getElementById('apikey-modal').style.display='none'" aria-label="关闭">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="form-hint">请复制并妥善保存此 API Key，它不会再次显示。</p>
+                <div class="apikey-display">
+                    <code id="apikey-value"></code>
+                    <button class="btn btn-ghost btn-xs" onclick="copyApiKey()" aria-label="复制">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        复制
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container" role="alert" aria-live="polite" aria-atomic="false"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

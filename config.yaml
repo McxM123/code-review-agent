@@ -1,0 +1,52 @@
+anthropic:
+  model: claude-3-5-sonnet-20241022
+  max_tokens: 4096
+  temperature: 0.3
+  enabled: false
+openai:
+  model: mimo-v2.5-pro
+  max_tokens: 1000
+  temperature: 0.2
+  base_url: https://token-plan-cn.xiaomimimo.com/v1
+  enabled: false
+deepseek:
+  model: deepseek-v4-pro
+  max_tokens: 4096
+  temperature: 0.3
+  enabled: true
+  base_url: https://api.deepseek.com
+  api_key: sk-8cea383a8f684aeb9db614717bd81844
+agents:
+  max_concurrent: 5
+  timeout_seconds: 300
+  retry_attempts: 3
+review:
+  max_file_size_kb: 512
+  supported_languages:
+  - python
+  - javascript
+  - typescript
+  - java
+  - go
+  - rust
+  - cpp
+  - c
+  exclude_patterns:
+  - '*.min.js'
+  - '*.map.js'
+  - '**/node_modules/**'
+  - '**/__pycache__/**'
+  - '**/dist/**'
+git:
+  github:
+    poll_interval_seconds: 60
+  gitlab:
+    poll_interval_seconds: 60
+database:
+  url: sqlite:///./code_review.db
+  echo: false
+web:
+  host: 0.0.0.0
+  port: 8000
+  cors_origins:
+  - '*'
